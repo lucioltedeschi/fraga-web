@@ -322,10 +322,8 @@ export class App {
       foot.push(`<button class="btn primary" data-a="action">${ICON.replay}<span>${lbl ? lbl[1] : 'Repetir animación'}</span></button>`);
     }
     foot.push(this.mediaButton(d.media));
-    foot.push(`<button class="btn ghost" data-a="back">${ICON.back}<span>${explode ? 'Ver despiece completo' : 'Volver al producto'}</span></button>`);
     this.fillPanel(scroll, foot.filter(Boolean).join(''));
     const p = this.el.panel;
-    p.querySelector('[data-a="back"]').addEventListener('click', () => this.deselect(true));
     p.querySelector('[data-a="action"]')?.addEventListener('click', e => this.toggleAction(id, e.currentTarget));
     this.bindMedia(p);
   }
