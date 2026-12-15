@@ -73,7 +73,7 @@ export class App {
           <button class="icon-btn" data-t="demo" aria-label="Modo demostración">${ICON.demo}</button>
           <button class="icon-btn" data-t="home" aria-label="Vista inicial">${ICON.reset}</button>
           <button class="icon-btn on" data-t="points" aria-label="Puntos interactivos">${ICON.points}</button>
-          <button class="icon-btn" data-t="light" aria-label="Iluminación de estudio o gastronómica">${ICON.dish}</button>
+          <button class="icon-btn" data-t="light" aria-label="Estudio o restaurante">${ICON.dish}</button>
           <button class="icon-btn keep" data-t="clean" aria-label="Vista limpia">${ICON.eye}</button>
           <button class="icon-btn" data-t="full" aria-label="Pantalla completa">${ICON.expand}</button>
         </div>
@@ -140,7 +140,7 @@ export class App {
 
   tool(t, b) {
     if (t === 'points') { this.hotspotsOn = !this.hotspotsOn; b.classList.toggle('on', this.hotspotsOn); this.labels.el.classList.toggle('off', !this.hotspotsOn); }
-    if (t === 'light') { const g = this.viewer.lightMode !== 'gastro'; this.viewer.setLightMode(g ? 'gastro' : 'studio'); b.classList.toggle('on', g); this.toast(g ? 'Contexto gastronómico' : 'Iluminación de estudio'); }
+    if (t === 'light') { const g = this.viewer.lightMode !== 'gastro'; this.viewer.setLightMode(g ? 'gastro' : 'studio'); b.classList.toggle('on', g); this.toast(g ? 'Modo restaurante' : 'Iluminación de estudio'); }
     if (t === 'clean') { const c = !document.body.classList.contains('clean'); document.body.classList.toggle('clean', c); b.classList.toggle('on', c); b.innerHTML = c ? ICON.eyeOff : ICON.eye; }
     if (t === 'full') this.fullscreen();
     if (t === 'back') this.back();

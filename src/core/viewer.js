@@ -4,7 +4,8 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { createEnvironments, createBackdrop } from './environment.js';
+import { createEnvironments, createBackdrop, restaurantEnv } from './environment.js';
+import { FLAME_U } from './materials.js';
 import { updateTweens, activeTweens, Runner, ease, lerp } from './tween.js';
 
 export function detectTier() {
@@ -69,7 +70,19 @@ export class Viewer {
 
     this.backdrop = createBackdrop();
     this.scene.add(this.backdrop.mesh);
-    this.ready = new THREE.TextureLoader().loadAsync('/img/restaurante-blur.webp').then(t => { t.colorSpace = THREE.SRGBColorSpace; this.backdrop.uniforms.uImg.value = t; }).catch(() => {});
+    const tl = new THREE.TextureLoader();
+    const img = u => tl.loadAsync(u).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; return t; });
+    this.ready = Promise.all([
+      img('/img/restaurante-escena.webp').then(t => { this.backdrop.uniforms.uImg.value = t; }),
+      img('/img/restaurante-escena-blur.webp').then(t => { this.backdrop.uniforms.uBlurImg.value = t; }),
+      tl.loadAsync('/img/restaurante-env.webp').then(t => {
+        const old = this.envs.gastro;
+        this.envs.gastro = restaurantEnv(renderer, t);
+        t.dispose();
+        if (this.lightMode === 'gastro') this.scene.environment = this.envs.gastro;
+        old.dispose();
+      }),
+    ]).catch(() => {});
 
     this.hemi = new THREE.HemisphereLight('#e8f1ec', '#22332c', 0.55);
     this.key = new THREE.DirectionalLight('#fff6ec', 2.8);
@@ -86,7 +99,8 @@ export class Viewer {
     this.rim.position.set(-3, 2.5, -2.5);
     this.rim2 = new THREE.DirectionalLight('#fff1e2', 1.2);
     this.rim2.position.set(3.2, 1.8, -2.8);
-    this.scene.add(this.hemi, this.key, this.key.target, this.rim, this.rim2);
+    this.fill = new THREE.DirectionalLight('#ffc89a', 0);
+    this.scene.add(this.hemi, this.key, this.key.target, this.rim, this.rim2, this.fill);
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.42, color: '#000000' }));
     ground.rotation.x = -Math.PI / 2;
@@ -105,6 +119,22 @@ export class Viewer {
     this.floor = new THREE.Group();
     this.floor.add(ground, blob);
     this.scene.add(this.floor);
+    const glowTex = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      r.addColorStop(0, 'rgba(255,150,70,1)'); r.addColorStop(0.35, 'rgba(255,120,50,0.45)'); r.addColorStop(1, 'rgba(255,90,30,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+    })();
+    glowTex.colorSpace = THREE.SRGBColorSpace;
+    this.floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    this.floorGlow.rotation.x = -Math.PI / 2; this.floorGlow.position.y = 0.002; this.floorGlow.renderOrder = 1;
+    this.scene.add(this.floorGlow);
+    this.L = {
+      studio: { hemiSky: new THREE.Color('#e8f1ec'), hemiGround: new THREE.Color('#22332c'), hemi: 0.55, key: 2.8, keyColor: new THREE.Color('#fff6ec'), keyPos: new THREE.Vector3(1.4, 4.2, 2.2), rim: 1.8, rimColor: new THREE.Color('#e3f3ec'), rim2: 1.2, rim2Color: new THREE.Color('#fff1e2'), fill: 0, env: 1.6, exp: 1 },
+      gastro: { hemiSky: new THREE.Color('#4a4058'), hemiGround: new THREE.Color('#3a2314'), hemi: 0.42, key: 1.55, keyColor: new THREE.Color('#ffd3a1'), keyPos: new THREE.Vector3(0.35, 4.6, 0.55), rim: 2.6, rimColor: new THREE.Color('#ffab60'), rim2: 1.7, rim2Color: new THREE.Color('#ffc58a'), fill: 1.25, env: 1.25, exp: 1.04 },
+    };
+    this.rimLocal = { studio: [new THREE.Vector3(-3, 2.5, -2.5), new THREE.Vector3(3.2, 1.8, -2.8)], gastro: [new THREE.Vector3(-2.4, 2.3, -3.2), new THREE.Vector3(2.8, 1.5, -2.6)] };
+    this.par = { azLag: null, el: 0 };
 
     this.composer = null;
     if (BLOOM) {
@@ -224,20 +254,63 @@ export class Viewer {
     const targetMix = this.lightMode === 'gastro' ? 1 : 0;
     if (Math.abs(this.modeMix - targetMix) > 0.001) {
       this.modeMix += (targetMix - this.modeMix) * Math.min(1, dt * 3);
-      this.backdrop.uniforms.uMix.value = this.modeMix;
-      this.key.intensity = lerp(2.8, 1.0, this.modeMix);
-      this.rim.intensity = lerp(1.8, 0.5, this.modeMix);
-      this.rim2.intensity = lerp(1.2, 0.9, this.modeMix);
-      this.hemi.intensity = lerp(0.55, 0.18, this.modeMix);
-      this.scene.environmentIntensity = lerp(1.6, 1.0, this.modeMix);
-      this.renderer.toneMappingExposure = lerp(1, 1.08, this.modeMix);
+      if (Math.abs(this.modeMix - targetMix) <= 0.001) this.modeMix = targetMix;
+      this.shadowDirty = 2;
     }
+    this.updateLights(dt);
     this.backdrop.uniforms.uTime.value = this.time % 10;
     if (this.controls.enabled) this.controls.update(dt);
     for (const fn of this.listeners) fn(this.time, dt);
     if (activeTweens() > 0 || this.shadowDirty > 0) { this.renderer.shadowMap.needsUpdate = true; this.shadowDirty = Math.max(0, this.shadowDirty - 1); }
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
     this.monitor(dt);
+  }
+
+  updateLights(dt) {
+    const m = this.modeMix, A = this.L.studio, B = this.L.gastro, u = this.backdrop.uniforms;
+    u.uMix.value = m;
+    this.hemi.color.lerpColors(A.hemiSky, B.hemiSky, m);
+    this.hemi.groundColor.lerpColors(A.hemiGround, B.hemiGround, m);
+    this.hemi.intensity = lerp(A.hemi, B.hemi, m);
+    this.key.intensity = lerp(A.key, B.key, m);
+    this.key.color.lerpColors(A.keyColor, B.keyColor, m);
+    this.key.position.lerpVectors(A.keyPos, B.keyPos, m);
+    this.rim.intensity = lerp(A.rim, B.rim, m); this.rim.color.lerpColors(A.rimColor, B.rimColor, m);
+    this.rim2.intensity = lerp(A.rim2, B.rim2, m); this.rim2.color.lerpColors(A.rim2Color, B.rim2Color, m);
+    this.scene.environmentIntensity = lerp(A.env, B.env, m);
+    this.renderer.toneMappingExposure = lerp(A.exp, B.exp, m);
+    const t = this.controls.target, off = this.camera.position.clone().sub(t);
+    const az = Math.atan2(off.x, off.z), el = Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1));
+    const fx = Math.cos(az), fz = -Math.sin(az), bx = Math.sin(az), bz = Math.cos(az);
+    const place = (light, i) => {
+      const a = this.rimLocal.studio[i], g = this.rimLocal.gastro[i];
+      const gx = g.x * fx + g.z * bx, gz = g.x * fz + g.z * bz;
+      light.position.set(lerp(a.x, gx, m), lerp(a.y, g.y, m), lerp(a.z, gz, m));
+    };
+    place(this.rim, 0); place(this.rim2, 1);
+    this.fill.intensity = lerp(A.fill, B.fill, m);
+    this.fill.position.set(-1.6 * fx + 3 * bx, 2.2, -1.6 * fz + 3 * bz);
+    this.scene.environmentRotation.y = m > 0.5 ? az - Math.PI / 2 : 0;
+    const fl = FLAME_U.uFlameI.value;
+    this.floorGlow.material.opacity = m * Math.min(1, fl) * 0.2;
+    this.floorGlow.position.x = FLAME_U.uFlameBase.value.x; this.floorGlow.position.z = FLAME_U.uFlameBase.value.z;
+    this.floorGlow.visible = this.floorGlow.material.opacity > 0.002;
+    if (m < 0.001) return;
+    const p = this.par;
+    if (p.azLag === null) p.azLag = az;
+    let d = az - p.azLag; d = Math.atan2(Math.sin(d), Math.cos(d));
+    p.azLag += d * Math.min(1, dt * 1.1);
+    d = THREE.MathUtils.clamp(d, -0.4, 0.4);
+    const cam = this.camera;
+    const b = new THREE.Vector3(0, 0, 0).project(cam), tp = new THREE.Vector3(0, 1, 0).project(cam);
+    const h1 = Math.max(0.02, (tp.y - b.y) / 2);
+    const portraitRef = innerHeight > innerWidth ? 0.33 : 0.4975;
+    u.uAnchor.value.set((b.x + 1) / 2, (b.y + 1) / 2);
+    u.uImgH.value = Math.pow(h1, 0.42) * Math.pow(portraitRef, 0.58) / 0.4277;
+    const elc = THREE.MathUtils.clamp(el, -0.17, 0.52);
+    u.uFar.value.set(d * 0.11, (elc - 0.1) * 0.22);
+    u.uTop.value = THREE.MathUtils.smoothstep(el, 0.5, 1.0);
+    u.uBlur.value = THREE.MathUtils.clamp((h1 / portraitRef - 1.15) * 0.45, 0, 1) * 0.9 + 0.08 + THREE.MathUtils.smoothstep(el, 0.4, 0.8) * 0.4;
   }
 
   setDpr(scale) {
