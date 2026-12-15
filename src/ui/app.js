@@ -728,7 +728,7 @@ export class App {
     const body = box.querySelector('.modal-body');
     if (m.video) body.innerHTML = `<video src="${m.video}" ${m.poster ? `poster="${m.poster}"` : ''} controls autoplay playsinline></video>`;
     else if (m.image) body.innerHTML = `<img src="${m.image}" alt="${m.title}">`;
-    else body.innerHTML = `<div class="empty">El material del prototipo físico para esta sección todavía no fue cargado.<br>Se agrega en <b>src/config/media.js</b>.</div>`;
+    else body.innerHTML = `<div class="empty"><p>El registro del prototipo físico para esta sección estará disponible próximamente.</p></div>`;
     this.show(box, true);
   }
 
