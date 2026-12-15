@@ -344,8 +344,8 @@ export function createGuide(app, hands, props) {
         if (!alive()) return;
         hands.attach('R', P('regulador').root);
         feed();
-        await tw(2.4, k => {
-          reg(1, 0.34 * k);
+        await tw(2.8, k => {
+          reg(1, 0.46 * k);
           flowRate = Math.max(0, Math.min(1, (k - 0.35) * 2.5));
         }, ease.inOut);
         flame(1, 6.5);
@@ -382,14 +382,15 @@ export function createGuide(app, hands, props) {
         if (!alive()) return;
         const rp = P('regulador');
         rp.root.visible = true;
-        reg(1, 0.34);
+        rp.rot.identity();
+        reg(1, 0.46);
         const aOut = rp.anim.clone(), qOut = rp.rot.clone();
         hands.place('R', regTarget(), 'grip');
         hands.attach('R', rp.root);
         rp.anim.copy(geo.regAway.a); rp.rot.copy(geo.regAway.q); rp.apply();
         await tw(1.5, k => { rp.anim.lerpVectors(geo.regAway.a, aOut, k); rp.rot.slerpQuaternions(geo.regAway.q, qOut, k); rp.apply(); }, ease.out);
         await w(0.2);
-        await tw(2.2, k => { reg(1, 0.34 * (1 - k)); flowRate = Math.max(0, Math.min(1, 1 - k * 1.6)); }, ease.inOut);
+        await tw(2.8, k => { reg(1, 0.46 * (1 - k)); flowRate = Math.max(0, Math.min(1, 1 - k * 1.6)); }, ease.inOut);
         S.pellets.flow.visible = false;
         flame(0.55, 9);
         hands.detach('R');
