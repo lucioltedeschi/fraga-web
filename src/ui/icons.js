@@ -21,6 +21,7 @@ export const ICON = {
   reset: svg('<path d="M12 4a8 8 0 1 1-7.6 5.5"/><path d="M4 4v5h5"/>'),
   pause: svg('<path d="M8 5v14M16 5v14"/>'),
   stop: svg('<rect x="6" y="6" width="12" height="12" rx="2"/>'),
+  hand: svg('<path d="M8 12.5V6.8a1.4 1.4 0 0 1 2.8 0V11M10.8 10.6V5.4a1.4 1.4 0 0 1 2.8 0v5.2M13.6 10.6V6.6a1.4 1.4 0 0 1 2.8 0v5M16.4 11.2V9a1.4 1.4 0 0 1 2.8 0v4.6c0 4-2.6 6.9-6.4 6.9-2.4 0-3.9-1-5.2-2.8L5 14.2a1.5 1.5 0 0 1 2.4-1.8L8 13"/>'),
   demo: svg('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'),
   home: svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
 };

@@ -5,8 +5,9 @@ import { ICON } from './icons.js';
 const SPEEDS = [0.5, 1, 1.5, 2];
 
 export class Demo {
-  constructor(app) {
+  constructor(app, opts = {}) {
     this.app = app;
+    this.opts = { again: 'Repetir demostración', exit: 'Salir de la demostración', ...opts };
     this.run = null;
     this.speed = 1;
     this.paused = false;
@@ -21,7 +22,7 @@ export class Demo {
       <button class="icon-btn on" data-d="toggle" aria-label="Pausa">${ICON.pause}</button>
       <div class="demo-info"><div class="demo-step"></div><div class="demo-title"></div><div class="progress"><i></i></div></div>
       <div class="speed" role="group" aria-label="Velocidad">${SPEEDS.map(s => `<button data-s="${s}" class="${s === 1 ? 'on' : ''}">${String(s).replace('.', ',')}×</button>`).join('')}</div>
-      <button class="icon-btn" data-d="stop" aria-label="Salir de la demostración">${ICON.close}</button>`;
+      <button class="icon-btn" data-d="stop" aria-label="${this.opts.exit}">${ICON.close}</button>`;
     bar.querySelector('[data-d="toggle"]').addEventListener('click', () => this.togglePause());
     bar.querySelector('[data-d="stop"]').addEventListener('click', () => this.stop());
     bar.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => this.setSpeed(+b.dataset.s)));
@@ -42,7 +43,7 @@ export class Demo {
           <div class="dev-links">${links}</div>
         </div>
         <div class="endcard-actions">
-          <button class="btn primary" data-e="again">${ICON.replay}<span>Repetir demostración</span></button>
+          <button class="btn primary" data-e="again">${ICON.replay}<span>${this.opts.again}</span></button>
           <button class="btn" data-e="explore">${ICON.arrow}<span>Explorar FRAGA</span></button>
         </div>
       </div>`;
@@ -55,6 +56,7 @@ export class Demo {
   get active() { return !!this.run?.alive; }
 
   steps() {
+    if (this.opts.script) return this.opts.script(this);
     const A = this.app, S = this.app.stage;
     const w = s => this.run.wait(s);
     const act = (name, arg) => A.actions[name](A.run, arg);
@@ -108,6 +110,7 @@ export class Demo {
   alive() { return this.run?.alive; }
 
   async start(from = 0) {
+    this.app.demos?.forEach(d => d !== this && d.stop(false));
     this.stop(false);
     this.hideEnd();
     const run = new Runner();
@@ -127,6 +130,7 @@ export class Demo {
       await steps[i][1]();
     }
     if (!run.alive) return;
+    this.opts.cleanup?.(this);
     this.app.go('explore');
     this.app.viewer.controls.autoRotate = true;
     this.finish();
@@ -145,6 +149,7 @@ export class Demo {
   }
 
   reset() {
+    this.opts.cleanup?.(this);
     setTimeScale(1);
     document.body.classList.remove('demo');
     this.bar.classList.add('hidden');

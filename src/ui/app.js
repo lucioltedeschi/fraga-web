@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SECTIONS, INTRO, STORY, FUNC, ASSEMBLY, USAGE, USAGE_NOTE, PROCESS, PROTOTYPE, CREDITS } from '../config/content.js';
 import { Demo } from './demo.js';
+import { createGuide } from './guide.js';
 import { PARTS, HOTSPOTS, VIEWS } from '../config/parts.js';
 import { MEDIA, IMAGES, GALLERY, SHOW_PENDING } from '../config/media.js';
 import { Runner, ease, lerp } from '../core/tween.js';
@@ -22,7 +23,7 @@ const ACTION_LABELS = {
 };
 
 export class App {
-  constructor({ viewer, stage, actions, labels, model, kiosk, idleSeconds }) {
+  constructor({ viewer, stage, actions, labels, model, kiosk, idleSeconds, hands, props }) {
     Object.assign(this, { viewer, stage, actions, labels, model, kiosk, idleSeconds });
     this.ui = $('#ui');
     this.section = null;
@@ -36,6 +37,8 @@ export class App {
     this.current = null;
     this.build();
     this.demo = new Demo(this);
+    this.guide = createGuide(this, hands, props);
+    this.demos = [this.demo, this.guide];
     this.bindPicking();
     this.bindIdle();
     viewer.onFrame(() => labels.update());
@@ -53,13 +56,14 @@ export class App {
         <div class="intro-copy">
           <h1 class="h-display">${INTRO.title}</h1>
           <div class="sub">${INTRO.subtitle}</div>
-          <div class="intro-actions"><button class="cta" data-go="explore">${INTRO.cta} ${ICON.arrow}</button><button class="btn ghost demo-cta" data-demo>${ICON.demo}<span>Ver demostración</span></button></div>
+          <div class="intro-actions"><button class="cta" data-go="explore">${INTRO.cta} ${ICON.arrow}</button><button class="btn ghost demo-cta" data-demo>${ICON.demo}<span>Ver demostración</span></button><button class="btn ghost demo-cta" data-guide>${ICON.hand}<span>Ver modo de uso</span></button></div>
         </div>
         <div class="intro-bottom"><div class="credit">${INTRO.credit.join('<br>')}</div><div class="intro-dev">${CREDITS.dev} · ${CREDITS.role}${this.devLinks()}</div></div>
         <div class="attract"><div class="h-display">${INTRO.attractTitle}</div><div class="sub">${INTRO.attractSub}</div></div>
       </section>`);
     this.el.intro.querySelector('.cta').addEventListener('click', e => { e.stopPropagation(); this.go('explore'); });
     this.el.intro.querySelector('[data-demo]').addEventListener('click', e => { e.stopPropagation(); this.leaveIntro(); this.demo.start(); });
+    this.el.intro.querySelector('[data-guide]').addEventListener('click', e => { e.stopPropagation(); this.leaveIntro(); this.guide.start(); });
     this.el.intro.querySelectorAll('.intro-dev a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
     if (this.kiosk) this.el.intro.addEventListener('click', () => this.go('explore'));
 
@@ -71,6 +75,7 @@ export class App {
         </div>
         <div class="tools">
           <button class="icon-btn" data-t="demo" aria-label="Modo demostración">${ICON.demo}</button>
+          <button class="icon-btn" data-t="guide" aria-label="Modo de uso">${ICON.hand}</button>
           <button class="icon-btn" data-t="home" aria-label="Vista inicial">${ICON.reset}</button>
           <button class="icon-btn on" data-t="points" aria-label="Puntos interactivos">${ICON.points}</button>
           <button class="icon-btn" data-t="light" aria-label="Estudio o restaurante">${ICON.dish}</button>
@@ -78,7 +83,7 @@ export class App {
           <button class="icon-btn" data-t="full" aria-label="Pantalla completa">${ICON.expand}</button>
         </div>
       </header>`);
-    this.el.top.querySelector('.brand').addEventListener('click', () => { this.demo.stop(false); this.go('intro'); });
+    this.el.top.querySelector('.brand').addEventListener('click', () => { this.demos.forEach(d => d.stop(false)); this.go('intro'); });
     this.el.top.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => this.tool(b.dataset.t, b)));
 
     const hasGallery = GALLERY.some(g => g.src || g.poster);
@@ -145,6 +150,7 @@ export class App {
     if (t === 'full') this.fullscreen();
     if (t === 'back') this.back();
     if (t === 'demo') this.demo.start();
+    if (t === 'guide') this.guide.start();
     if (t === 'home') this.home();
   }
 
@@ -223,7 +229,7 @@ export class App {
     const prev = this.section;
     this.section = id;
     this.closeModal();
-    this.demo?.hideEnd();
+    this.demos?.forEach(d => d.hideEnd());
     this.el.nav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.s === id));
     [this.el.panel, this.el.stepper, this.el.views, this.el.seg, this.el.exploder, this.el.legend, this.el.hint].forEach(e => this.show(e, false));
     this.show(this.el.process, id === 'process');
@@ -628,8 +634,10 @@ export class App {
     const cur = USAGE.find(u => u.id === sub);
     const detail = cur ? `<div class="fade-in" style="display:flex;flex-direction:column;gap:14px;padding:6px 2px 4px"><h3 class="h-title" style="font-size:20px">${cur.title}</h3><p class="body">${cur.text}</p></div>` : '';
     const foot = cur ? [`<button class="btn primary" data-a="replay">${ICON.replay}<span>Repetir</span></button>`, this.mediaButton(cur.media)].join('') : '';
-    this.fillPanel(`<div class="eyebrow">Uso y mantenimiento</div><p class="body" style="font-size:12px">${USAGE_NOTE}</p>${detail}<div class="list">${list}</div>`, foot);
+    const guideBtn = `<button class="btn primary guide-cta" data-a="guide">${ICON.hand}<span>Ver modo de uso animado</span></button>`;
+    this.fillPanel(`<div class="eyebrow">Uso y mantenimiento</div>${sub ? '' : guideBtn}<p class="body" style="font-size:12px">${USAGE_NOTE}</p>${detail}<div class="list">${list}</div>`, foot);
     const p = this.el.panel;
+    p.querySelector('[data-a="guide"]')?.addEventListener('click', () => this.guide.start());
     p.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => this.go('usage', b.dataset.u)));
     p.querySelector('[data-a="replay"]')?.addEventListener('click', () => this.playUsage(sub));
     this.bindMedia(p);
@@ -771,7 +779,7 @@ export class App {
     ray.firstHitOnly = true;
     const ndc = new THREE.Vector2();
     let down = null;
-    c.addEventListener('pointerdown', e => { if (this.demo.active) { this.demo.stop(); return; } down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (this.viewer.flight && this.viewer.controls.enabled === false && this.section !== 'intro') this.viewer.stopFlight(); });
+    c.addEventListener('pointerdown', e => { const act = this.demos.find(d => d.active); if (act) { act.stop(); return; } down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (this.viewer.flight && this.viewer.controls.enabled === false && this.section !== 'intro') this.viewer.stopFlight(); });
     c.addEventListener('pointerup', e => {
       if (!down) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
@@ -802,7 +810,7 @@ export class App {
     if (!this.kiosk) return;
     const reset = () => {
       clearTimeout(this._idle);
-      this._idle = setTimeout(() => { if (this.demo.active) return reset(); this.demo.hideEnd(); if (this.section !== 'intro') this.go('intro'); }, this.idleSeconds * 1000);
+      this._idle = setTimeout(() => { if (this.demos.some(d => d.active)) return reset(); this.demos.forEach(d => d.hideEnd()); if (this.section !== 'intro') this.go('intro'); }, this.idleSeconds * 1000);
     };
     ['pointerdown', 'pointermove', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, reset, { passive: true }));
     let armed = false;

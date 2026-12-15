@@ -7,6 +7,8 @@ import { createPellets, feedCurve } from './core/pellets.js';
 import { createIndicators } from './core/indicators.js';
 import { Stage } from './core/stage.js';
 import { createActions } from './core/actions.js';
+import { createHands } from './core/hands.js';
+import { createProps } from './core/props.js';
 import { Labels } from './ui/labels.js';
 import { App } from './ui/app.js';
 
@@ -77,6 +79,8 @@ async function boot() {
     indicators.update(t, dt, viewer.renderer.domElement.height / (2 * Math.tan((viewer.camera.fov * Math.PI) / 360)));
   });
   const actions = createActions(stage);
+  const hands = createHands(viewer);
+  const props = createProps(viewer, pellets);
   const labels = new Labels(document.getElementById('labels'), viewer, () => stage.meshesVisible());
 
   progress(0.9, 'Preparando la escena');
@@ -90,8 +94,8 @@ async function boot() {
   }
   progress(1, 'Listo');
 
-  const app = new App({ viewer, stage, actions, labels, model, kiosk, idleSeconds });
-  window.fraga = { viewer, stage, actions, app, model };
+  const app = new App({ viewer, stage, actions, labels, model, kiosk, idleSeconds, hands, props });
+  window.fraga = { viewer, stage, actions, app, model, hands, props };
   app.go(params.get('seccion') || 'intro', params.get('sub') || undefined);
   setTimeout(() => loader.classList.add('done'), 250);
 }
