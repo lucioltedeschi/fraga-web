@@ -132,11 +132,11 @@ export class App {
   portrait() { return innerHeight > innerWidth * 1.05; }
 
   shiftFor(side) {
-    if (innerWidth < 760 || this.portrait()) return this.viewer.setShift(0, 0.17);
+    if (this.portrait()) return this.viewer.setShift(0, 0.17);
     const el = side === 'left' ? this.el.stepper : this.el.panel;
     const w = el.getBoundingClientRect().width || 380;
     const f = (w + 24) / innerWidth / 2;
-    this.viewer.setShift(side === 'left' ? -f : f, 0.035);
+    this.viewer.setShift(side === 'left' ? -f : f, innerHeight < 520 ? 0.02 : 0.035);
   }
 
   canBack() {
@@ -229,7 +229,7 @@ export class App {
     this.show(this.el.intro, true);
     this.chrome(false);
     document.body.classList.remove('clean');
-    const narrow = innerWidth < 760;
+    const narrow = this.portrait();
     if (this.kiosk) this.viewer.setShift(0, 0.11); else if (this.portrait() || narrow) this.viewer.setShift(0, -0.06); else this.viewer.setShift(-0.17, 0);
     const v = this.kiosk ? { ...HERO, d: 4.3, t: [0, 0.92, 0] } : HERO;
     this.viewer.flyTo(v, 1.8).then(ok => {

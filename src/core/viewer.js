@@ -180,7 +180,7 @@ export class Viewer {
 
   fitDistance(view) {
     const a = innerWidth / innerHeight;
-    if (a >= 1.2) return view.d;
+    if (a >= 1.2) return view.d * (innerHeight < 520 ? 1.1 : 1);
     if (a >= 0.95) return view.d * 1.12;
     return view.d * (a < 0.6 ? 1.45 : 1.25);
   }
