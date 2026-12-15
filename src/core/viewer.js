@@ -27,6 +27,7 @@ const TIERS = {
   low: { dpr: 1.25, shadow: 1024, flameSteps: 20, model: 'fraga_lite.glb' },
 };
 const BLOOM = new URLSearchParams(location.search).has('bloom');
+const DT_CAP = new URLSearchParams(location.search).has('captura') ? 0.6 : 0.05;
 
 export function webglAvailable() {
   try {
@@ -213,7 +214,7 @@ export class Viewer {
 
   frame() {
     this.clock.update();
-    const dt = Math.min(0.05, this.clock.getDelta());
+    const dt = Math.min(DT_CAP, this.clock.getDelta());
     if (this.paused) return;
     this.time += dt;
     updateTweens(dt);

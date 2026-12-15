@@ -134,7 +134,7 @@ export function createMaterials() {
     paint: enhance(new THREE.MeshStandardMaterial({ color: '#134c3b', roughness: 0.52, metalness: 0 }), { micro: { scale: 30, strength: 0.13, roughVar: 0.14 }, glow: 0.5 }),
     black: enhance(new THREE.MeshStandardMaterial({ color: '#161717', roughness: 0.55, metalness: 0 }), { micro: { scale: 30, strength: 0.12, roughVar: 0.1 }, glow: 0.4 }),
     chrome: enhance(new THREE.MeshStandardMaterial({ color: '#eceef0', metalness: 1, roughness: 0.05, envMapIntensity: 1.25 }), { glow: 0.35 }),
-    steel: enhance(new THREE.MeshStandardMaterial({ color: '#d9dcde', metalness: 1, roughness: 0.09, envMapIntensity: 1.2 }), { glow: 0.55 }),
+    steel: enhance(new THREE.MeshStandardMaterial({ color: '#dfe2e4', metalness: 1, roughness: 0.13, envMapIntensity: 1.3 }), { glow: 0.55 }),
     zinc: enhance(new THREE.MeshStandardMaterial({ color: '#b9bab5', metalness: 1, roughness: 0.32 }), { glow: 0.4 }),
     zincBrushed: enhance(new THREE.MeshStandardMaterial({ color: '#b3b4b0', metalness: 1, roughness: 0.36 }), { micro: { scale: 40, strength: 0.08, roughVar: 0.1 } }),
     zincRough: enhance(new THREE.MeshStandardMaterial({ color: '#8f8d88', metalness: 1, roughness: 0.42 }), { glow: 0.5 }),

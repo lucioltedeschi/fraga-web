@@ -28,7 +28,7 @@ export const FUNC = [
     title: 'Alimentación',
     text: 'Los pellets se cargan en la tolva. Su piso inclinado a 25° y las paredes internas los conducen hacia la salida, desde donde el caño de pellets los lleva al interior del quemador.',
     legend: [['Recorrido de los pellets', '#e0b47a']],
-    view: { t: [-0.02, 0.5, 0], az: 0, el: 6, d: 1.75 },
+    view: { t: [-0.04, 0.5, 0], az: 0, el: 6, d: 1.85 },
   },
   {
     id: 'regulacion',
@@ -42,14 +42,14 @@ export const FUNC = [
     title: 'Combustión',
     text: 'El quemador incorpora una rejilla de contención que sostiene los pellets y los separa del cenicero. Una entrada de aire inferior favorece la combustión y ayuda a mantener viva la llama.',
     legend: [['Ingreso de aire', '#8fd0ff'], ['Zona de combustión', '#ff8a3d'], ['Pellets', '#e0b47a']],
-    view: { t: [0.07, 0.33, 0], az: 0, el: 6, d: 0.95 },
+    view: { t: [0.075, 0.28, 0], az: 0, el: 6, d: 1.15 },
   },
   {
     id: 'llama',
     title: 'Llama y calor',
     text: 'La llama se desarrolla desde el quemador hacia el tubo vitrocerámico, donde se vuelve protagonista. El calor se irradia hacia el entorno mientras las varillas evitan el contacto con el tubo caliente.',
     legend: [['Desarrollo de la llama', '#ffb347'], ['Calor irradiado', '#ff7043']],
-    view: { t: [0.06, 0.95, 0], az: 0, el: 4, d: 3.2 },
+    view: { t: [0.06, 0.94, 0], az: 0, el: 4, d: 3.7 },
   },
 ];
 
@@ -58,14 +58,14 @@ export const ASSEMBLY = [
     title: 'Colocación del tubo vitrocerámico',
     text: 'El tubo se introduce desde arriba y apoya sobre la tela cerámica del asiento inferior.',
     parts: ['vidrio', 'asiento'],
-    view: { t: [0.098, 1.15, 0], az: 24, el: 10, d: 2.9 },
+    view: { t: [0.098, 1.1, 0], az: 24, el: 10, d: 3.5 },
     media: 'ensamble-vidrio',
   },
   {
     title: 'Montaje de las varillas',
     text: 'Las diez varillas rodean el tubo y se enroscan en su extremo inferior, con rosca macho M6.',
     parts: ['varillas'],
-    view: { t: [0.098, 1.15, 0], az: -24, el: 10, d: 2.9 },
+    view: { t: [0.098, 1.1, 0], az: -24, el: 10, d: 3.5 },
     media: 'ensamble-varillas',
   },
   {

@@ -6,7 +6,7 @@ function envScene(kind) {
     new THREE.SphereGeometry(10, 48, 24),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
-      uniforms: { top: { value: new THREE.Color(kind === 'gastro' ? '#1b120b' : '#1f3a31') }, mid: { value: new THREE.Color(kind === 'gastro' ? '#0d0906' : '#0b1814') }, bot: { value: new THREE.Color(kind === 'gastro' ? '#2a1a0f' : '#06100d') } },
+      uniforms: { top: { value: new THREE.Color(kind === 'gastro' ? '#2a1c12' : '#4e605a') }, mid: { value: new THREE.Color(kind === 'gastro' ? '#140e09' : '#33423d') }, bot: { value: new THREE.Color(kind === 'gastro' ? '#2a1a0f' : '#121a17') } },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: 'uniform vec3 top, mid, bot; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.7)) : mix(mid, bot, pow(-h, 0.8)); gl_FragColor = vec4(c, 1.0); }',
     })
@@ -33,6 +33,9 @@ function envScene(kind) {
     panel(6, 1.1, '#ffffff', 1.6, [0, 2.2, -6.5], [0, 1, 0]);
     panel(2.5, 2.5, '#ffe6c8', 1.2, [3.5, 3.5, 5], [0, 1, 0]);
     panel(10, 1.5, '#6f8f84', 0.35, [0, -1.2, 0], [0, 0, 0]);
+    panel(9, 0.7, '#f2f4f2', 1.1, [0, 1.4, 6.8], [0, 1.2, 0]);
+    panel(0.8, 5, '#ffffff', 1.6, [4.6, 1.6, -4.6], [0, 1.2, 0]);
+    panel(0.8, 5, '#ffffff', 1.3, [-4.8, 1.6, 4.4], [0, 1.2, 0]);
   }
   return s;
 }

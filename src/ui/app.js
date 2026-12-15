@@ -10,7 +10,7 @@ const html = (s) => { const t = document.createElement('template'); t.innerHTML 
 
 const HERO = { t: [0, 0.98, 0], az: -32, el: 3, d: 3.75 };
 const GENERAL = VIEWS[0];
-const EXPLODE_VIEW = { t: [0, 1.12, 0], az: -38, el: 12, d: 6.2 };
+const EXPLODE_VIEW = { t: [0, 1.1, 0], az: -38, el: 10, d: 5.3 };
 
 const ACTION_LABELS = {
   tapa: ['Abrir tapa', 'Cerrar tapa'],
@@ -85,7 +85,8 @@ export class App {
     this.el.seg = html(`<div class="seg hidden"></div>`);
     this.el.exploder = html(`
       <div class="exploder hidden">
-        <div class="row"><span>Ensamblado</span><input class="range" type="range" min="0" max="1000" value="0" aria-label="Separación de componentes" /><span>Despiece</span></div>
+        <div class="exploder-title">Vista explotada</div>
+        <div class="row"><input class="range" type="range" min="0" max="1000" value="0" aria-label="Separación de componentes" /><span><b>Ensamblado</b><b>Despiece</b></span></div>
         <div class="toggles">
           <button class="btn" data-x="shells">${ICON.layers}<span>Ocultar carcasas</span></button>
           <button class="btn" data-x="isolate" disabled>${ICON.isolate}<span>Aislar pieza</span></button>
@@ -131,7 +132,7 @@ export class App {
     const el = side === 'left' ? this.el.stepper : this.el.panel;
     const w = el.getBoundingClientRect().width || 380;
     const f = (w + 24) / innerWidth / 2;
-    this.viewer.setShift(side === 'left' ? -f : f, 0);
+    this.viewer.setShift(side === 'left' ? -f : f, 0.035);
   }
 
   canBack() {
@@ -469,9 +470,7 @@ export class App {
     s.pellets.pile.visible = true;
     s.pellets.setFill(0.82);
     s.pellets.flow.visible = true;
-    this.fillPanel(`<div class="eyebrow">Funcionamiento</div><h2 class="h-title">${f.title}</h2><p class="body">${f.text}</p><p class="body" style="font-size:11px">Vista en corte por el plano medio del producto.</p>`, '');
-    this.el.legend.innerHTML = f.legend.map(([l, c]) => `<span style="--c:${c}"><i></i>${l}</span>`).join('');
-    this.show(this.el.legend, true);
+    this.fillPanel(`<div class="eyebrow">Funcionamiento</div><h2 class="h-title">${f.title}</h2><p class="body">${f.text}</p><div class="legend-list">${f.legend.map(([l, c]) => `<span style="--c:${c}"><i></i>${l}</span>`).join('')}</div><p class="body" style="font-size:11px">Vista en corte por el plano medio del producto.</p>`, '');
     const run = this.run;
     const labels = {
       alimentacion: [['Tolva · hasta 10 kg', [-0.12, 0.78, 0]], ['Piso inclinado 25°', [-0.2, 0.49, 0]], ['Caño de pellets', [-0.03, 0.37, 0]], ['Quemador', [0.15, 0.33, 0]]],
