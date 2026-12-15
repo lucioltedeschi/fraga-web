@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { SECTIONS, INTRO, STORY, FUNC, ASSEMBLY, USAGE, USAGE_NOTE, PROCESS, PROTOTYPE } from '../config/content.js';
+import { SECTIONS, INTRO, STORY, FUNC, ASSEMBLY, USAGE, USAGE_NOTE, PROCESS, PROTOTYPE, CREDITS } from '../config/content.js';
+import { Demo } from './demo.js';
 import { PARTS, HOTSPOTS, VIEWS } from '../config/parts.js';
 import { MEDIA, IMAGES, GALLERY, SHOW_PENDING } from '../config/media.js';
 import { Runner, ease, lerp } from '../core/tween.js';
@@ -32,7 +33,9 @@ export class App {
     this.showPending = SHOW_PENDING && !kiosk;
     this.hotspotsOn = true;
     this.subs = [];
+    this.current = null;
     this.build();
+    this.demo = new Demo(this);
     this.bindPicking();
     this.bindIdle();
     viewer.onFrame(() => labels.update());
@@ -50,12 +53,14 @@ export class App {
         <div class="intro-copy">
           <h1 class="h-display">${INTRO.title}</h1>
           <div class="sub">${INTRO.subtitle}</div>
-          <div><button class="cta" data-go="explore">${INTRO.cta} ${ICON.arrow}</button></div>
+          <div class="intro-actions"><button class="cta" data-go="explore">${INTRO.cta} ${ICON.arrow}</button><button class="btn ghost demo-cta" data-demo>${ICON.demo}<span>Ver demostración</span></button></div>
         </div>
-        <div class="intro-bottom"><div class="credit">${INTRO.credit.join('<br>')}</div></div>
+        <div class="intro-bottom"><div class="credit">${INTRO.credit.join('<br>')}</div><div class="intro-dev">${CREDITS.dev} · ${CREDITS.role}${this.devLinks()}</div></div>
         <div class="attract"><div class="h-display">${INTRO.attractTitle}</div><div class="sub">${INTRO.attractSub}</div></div>
       </section>`);
     this.el.intro.querySelector('.cta').addEventListener('click', e => { e.stopPropagation(); this.go('explore'); });
+    this.el.intro.querySelector('[data-demo]').addEventListener('click', e => { e.stopPropagation(); this.leaveIntro(); this.demo.start(); });
+    this.el.intro.querySelectorAll('.intro-dev a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
     if (this.kiosk) this.el.intro.addEventListener('click', () => this.go('explore'));
 
     this.el.top = html(`
@@ -65,6 +70,7 @@ export class App {
           <button class="back hidden" data-t="back">${ICON.back}<span>Volver</span></button>
         </div>
         <div class="tools">
+          <button class="icon-btn" data-t="demo" aria-label="Modo demostración">${ICON.demo}</button>
           <button class="icon-btn" data-t="home" aria-label="Vista inicial">${ICON.reset}</button>
           <button class="icon-btn on" data-t="points" aria-label="Puntos interactivos">${ICON.points}</button>
           <button class="icon-btn" data-t="light" aria-label="Iluminación de estudio o gastronómica">${ICON.dish}</button>
@@ -72,10 +78,12 @@ export class App {
           <button class="icon-btn" data-t="full" aria-label="Pantalla completa">${ICON.expand}</button>
         </div>
       </header>`);
-    this.el.top.querySelector('.brand').addEventListener('click', () => this.go('intro'));
+    this.el.top.querySelector('.brand').addEventListener('click', () => { this.demo.stop(false); this.go('intro'); });
     this.el.top.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => this.tool(b.dataset.t, b)));
 
-    this.el.nav = html(`<nav class="nav">${SECTIONS.map(s => `<button data-s="${s.id}" aria-label="${s.label}"><b>${s.n}</b><span>${s.short}</span></button>`).join('')}</nav>`);
+    const hasGallery = GALLERY.some(g => g.src || g.poster);
+    this.sections = SECTIONS.filter(x => x.id !== 'prototype' || hasGallery);
+    this.el.nav = html(`<nav class="nav">${this.sections.map(s => `<button data-s="${s.id}" aria-label="${s.label}"><b>${s.n}</b><span>${s.short}</span></button>`).join('')}</nav>`);
     this.el.nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => this.go(b.dataset.s)));
 
     this.el.panel = html(`<aside class="panel hidden"><div class="panel-scroll"></div><div class="panel-foot"></div></aside>`);
@@ -112,6 +120,16 @@ export class App {
     addEventListener('webkitfullscreenchange', onFs);
   }
 
+  devLinks() {
+    const l = [['LinkedIn', CREDITS.linkedin], ['Instagram', CREDITS.instagram]].filter(x => x[1]);
+    if (!l.length) return '';
+    return ' · ' + l.map(([n, u]) => (this.kiosk ? `<span>${n}</span>` : `<a href="${u}" target="_blank" rel="noopener">${n}</a>`)).join(' · ');
+  }
+
+  caption(eyebrow, title, text) {
+    this.fillPanel(`<div class="eyebrow">${eyebrow}</div><h2 class="h-title">${title}</h2><p class="body">${text}</p>`, '');
+  }
+
   show(el, on) { el.classList.toggle('hidden', !on); }
   chrome(on) { this.el.top.style.opacity = on ? 1 : 0; this.el.top.style.pointerEvents = on ? '' : 'none'; this.el.nav.style.opacity = on ? 1 : 0; this.el.nav.style.pointerEvents = on ? '' : 'none'; }
 
@@ -126,6 +144,7 @@ export class App {
     if (t === 'clean') { const c = !document.body.classList.contains('clean'); document.body.classList.toggle('clean', c); b.classList.toggle('on', c); b.innerHTML = c ? ICON.eyeOff : ICON.eye; }
     if (t === 'full') this.fullscreen();
     if (t === 'back') this.back();
+    if (t === 'demo') this.demo.start();
     if (t === 'home') this.home();
   }
 
@@ -204,6 +223,7 @@ export class App {
     const prev = this.section;
     this.section = id;
     this.closeModal();
+    this.demo?.hideEnd();
     this.el.nav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.s === id));
     [this.el.panel, this.el.stepper, this.el.views, this.el.seg, this.el.exploder, this.el.legend, this.el.hint].forEach(e => this.show(e, false));
     this.show(this.el.process, id === 'process');
@@ -306,7 +326,7 @@ export class App {
     const media = MEDIA[d.media];
     const proposal = d.proposal ? `
       <div class="proposal"><span class="tag">Propuesta de mejora · posterior</span><h4 class="h-title" style="font-size:16px">${d.proposal.title}</h4><p class="body" style="font-size:13px">${d.proposal.text}</p>
-      <div class="media-slot">${IMAGES[d.proposal.image] ? `<img src="${IMAGES[d.proposal.image]}" alt="">` : 'Imagen de la propuesta pendiente'}</div>
+      ${IMAGES[d.proposal.image] ? `<div class="media-slot"><img src="${IMAGES[d.proposal.image]}" alt=""></div>` : ''}
       <p class="body" style="font-size:11px;letter-spacing:.08em">No es una característica validada del producto original.</p></div>` : '';
     const scroll = `
       <div class="num">Pieza ${d.ref}</div>
@@ -552,7 +572,7 @@ export class App {
     this.show(sp, true);
     requestAnimationFrame(() => this.shiftFor('left'));
     this.viewer.flyTo(st.view, 1.5);
-    this.playStep(i);
+    this.current = this.playStep(i);
   }
 
   async playStep(i) {
@@ -614,7 +634,7 @@ export class App {
     p.querySelector('[data-a="replay"]')?.addEventListener('click', () => this.playUsage(sub));
     this.bindMedia(p);
     if (!sub) { this.viewer.flyTo(GENERAL, 1.4); return; }
-    this.playUsage(sub);
+    this.current = this.playUsage(sub);
   }
 
   async playUsage(id) {
@@ -657,9 +677,10 @@ export class App {
     const el = this.el.process;
     const render = (idx, compare = false) => {
       const st = PROCESS[idx];
-      const img = k => IMAGES[k] ? `<img src="${IMAGES[k]}" alt="" style="width:100%;height:100%;object-fit:contain">` : `<div style="display:flex;flex-direction:column;gap:12px;align-items:center"><span style="font-size:44px;font-weight:700;letter-spacing:.04em;color:rgba(246,243,235,.25)">${PROCESS.find(p => p.image === k).n}</span>Imagen original pendiente</div>`;
+      const img = k => { const st2 = PROCESS.find(p => p.image === k); return IMAGES[k] ? `<img src="${IMAGES[k]}" alt="" style="width:100%;height:100%;object-fit:contain">` : `<div class="stage-type"><span>${st2.n}</span><b>${st2.title}</b></div>`; };
       const prev = PROCESS[Math.max(0, idx - 1)];
-      const media = compare && idx > 0
+ const canCompare = idx > 0 && IMAGES[prev.image] && IMAGES[st.image];
+      const media = compare && canCompare
         ? `<div class="compare" style="--split:50%"><div class="a"><div class="media-slot">${img(prev.image)}</div><span class="cap" style="left:14px">${prev.n} · ${prev.title}</span></div><div class="b"><div class="media-slot">${img(st.image)}</div><span class="cap" style="right:14px">${st.n} · ${st.title}</span></div><div class="handle"></div></div>`
         : `<div class="media-slot">${img(st.image)}</div>`;
       el.innerHTML = `
@@ -676,15 +697,16 @@ export class App {
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button class="btn" data-a="prev" ${idx === 0 ? 'disabled' : ''}>${ICON.prev}<span>Anterior</span></button>
               <button class="btn primary" data-a="next" ${idx === PROCESS.length - 1 ? 'disabled' : ''}><span>Siguiente</span>${ICON.next}</button>
-              <button class="btn ${compare ? 'primary' : ''}" data-a="cmp" ${idx === 0 ? 'disabled' : ''}>Comparar con la anterior</button>
+              ${canCompare ? `<button class="btn ${compare ? 'primary' : ''}" data-a="cmp">Comparar con la anterior</button>` : ''}
             </div>
             ${idx === PROCESS.length - 1 ? `<button class="btn" data-a="see3d">${ICON.arrow}<span>Explorar FRAGA en 3D</span></button>` : ''}
           </div>
         </div>
-        <div class="stage-track">${PROCESS.map((p, k) => `<button data-k="${k}" class="${k === idx ? 'on' : ''}"><i>${p.n}</i>${p.title}</button>`).join('')}</div>`;
+        <div class="stage-track">${PROCESS.map((p, k) => `<button data-k="${k}" class="${k === idx ? 'on' : ''}"><i>${p.n}</i>${p.title}</button>`).join('')}</div>
+        <div class="sheet-foot">${CREDITS.dev} · ${CREDITS.role}${this.devLinks()}</div>`;
       el.querySelector('[data-a="prev"]').addEventListener('click', () => render(idx - 1, compare));
       el.querySelector('[data-a="next"]').addEventListener('click', () => render(idx + 1, compare));
-      el.querySelector('[data-a="cmp"]').addEventListener('click', () => render(idx, !compare));
+      el.querySelector('[data-a="cmp"]')?.addEventListener('click', () => render(idx, !compare));
       el.querySelector('[data-a="see3d"]')?.addEventListener('click', () => this.go('explore'));
       el.querySelectorAll('.stage-track button').forEach(b => b.addEventListener('click', () => render(+b.dataset.k, compare)));
       const cmp = el.querySelector('.compare');
@@ -749,7 +771,7 @@ export class App {
     ray.firstHitOnly = true;
     const ndc = new THREE.Vector2();
     let down = null;
-    c.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (this.viewer.flight && this.viewer.controls.enabled === false && this.section !== 'intro') this.viewer.stopFlight(); });
+    c.addEventListener('pointerdown', e => { if (this.demo.active) { this.demo.stop(); return; } down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (this.viewer.flight && this.viewer.controls.enabled === false && this.section !== 'intro') this.viewer.stopFlight(); });
     c.addEventListener('pointerup', e => {
       if (!down) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
@@ -780,7 +802,7 @@ export class App {
     if (!this.kiosk) return;
     const reset = () => {
       clearTimeout(this._idle);
-      this._idle = setTimeout(() => { if (this.section !== 'intro') this.go('intro'); }, this.idleSeconds * 1000);
+      this._idle = setTimeout(() => { if (this.demo.active) return reset(); this.demo.hideEnd(); if (this.section !== 'intro') this.go('intro'); }, this.idleSeconds * 1000);
     };
     ['pointerdown', 'pointermove', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, reset, { passive: true }));
     let armed = false;

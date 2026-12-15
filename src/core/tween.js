@@ -9,8 +9,13 @@ export const ease = {
 };
 
 const tweens = new Set();
+let SCALE = 1;
+export const setTimeScale = s => { SCALE = s; };
+export const getTimeScale = () => SCALE;
 
 export function updateTweens(dt) {
+  dt *= SCALE;
+  if (dt <= 0) return;
   for (const tw of tweens) {
     if (tw.delay > 0) { tw.delay -= dt; continue; }
     tw.t = Math.min(1, tw.t + dt / tw.duration);

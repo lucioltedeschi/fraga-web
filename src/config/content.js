@@ -127,3 +127,18 @@ export const PROTOTYPE = {
     { id: 'funcionamiento', label: 'Funcionamiento' },
   ],
 };
+
+export const CREDITS = {
+  product: 'Diseño de producto: Tomás Croce, Franco Depirro, Julieta Ponce y Gonzalo Santarcangelo · Trabajo Final de Diseño Industrial, UADE 2026',
+  dev: 'Experiencia web desarrollada por Lucio Tedeschi',
+  role: 'Desarrollador web',
+  note: 'Desarrollo web únicamente. El diseño de FRAGA pertenece a sus autores.',
+  linkedin: 'https://www.linkedin.com/in/luciotedeschi',
+  instagram: '',
+};
+
+export const DEMO_CAPTIONS = {
+  intro: ['Idea rectora', 'La atracción del fuego', 'FRAGA es una estufa exterior a pellets para restaurantes y espacios gastronómicos. Combina calefacción, ambientación, identidad y presencia visual alrededor del fuego.'],
+  explode: ['Vista explotada', 'Despiece', 'Los componentes se separan siguiendo la lógica constructiva del producto: la columna de fuego hacia arriba, la tolva hacia atrás y el sistema de movilidad hacia abajo.'],
+  assembly: ['Ensamble', 'Paso a paso', 'Secuencia de montaje de la columna: tubo vitrocerámico, varillas, soporte superior, prisioneros, sombrero y tornillos.'],
+};

@@ -1,4 +1,4 @@
-export const SHOW_PENDING = true;
+export const SHOW_PENDING = false;
 
 export const MEDIA = {
   tapa: { title: 'Apertura de la tapa de la tolva', video: null, poster: null },

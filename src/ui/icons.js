@@ -19,5 +19,8 @@ export const ICON = {
   layers: svg('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
   isolate: svg('<rect x="8" y="8" width="8" height="8" rx="1.5"/><path d="M3 7V3h4M21 7V3h-4M3 17v4h4M21 17v4h-4"/>'),
   reset: svg('<path d="M12 4a8 8 0 1 1-7.6 5.5"/><path d="M4 4v5h5"/>'),
+  pause: svg('<path d="M8 5v14M16 5v14"/>'),
+  stop: svg('<rect x="6" y="6" width="12" height="12" rx="2"/>'),
+  demo: svg('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'),
   home: svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
 };
