@@ -105,7 +105,11 @@ export class App {
     ui.append(this.el.process, this.el.proto, this.el.intro, this.el.top, this.el.seg, this.el.hint, this.el.views, this.el.panel, this.el.stepper, this.el.exploder, this.el.legend, this.el.nav, this.el.modal, this.el.toast);
     this.buildExploder();
     this.buildHotspots();
-    addEventListener('fullscreenchange', () => { const b = this.el.top.querySelector('[data-t="full"]'); b.innerHTML = document.fullscreenElement ? ICON.shrink : ICON.expand; });
+    const fsBtn = this.el.top.querySelector('[data-t="full"]');
+    if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fsBtn.style.display = 'none';
+    const onFs = () => { fsBtn.innerHTML = document.fullscreenElement || document.webkitFullscreenElement ? ICON.shrink : ICON.expand; };
+    addEventListener('fullscreenchange', onFs);
+    addEventListener('webkitfullscreenchange', onFs);
   }
 
   show(el, on) { el.classList.toggle('hidden', !on); }
@@ -161,9 +165,12 @@ export class App {
   }
 
   fullscreen(force) {
-    const d = document;
-    if (!d.fullscreenElement && force !== false) d.documentElement.requestFullscreen?.().catch(() => {});
-    else if (d.fullscreenElement && force !== true) d.exitFullscreen?.();
+    const d = document, el = d.documentElement;
+    const cur = d.fullscreenElement || d.webkitFullscreenElement;
+    const req = el.requestFullscreen?.bind(el) || el.webkitRequestFullscreen?.bind(el);
+    const exit = d.exitFullscreen?.bind(d) || d.webkitExitFullscreen?.bind(d);
+    if (!cur && force !== false && req) { try { const p = req(); p?.catch?.(() => {}); } catch {} }
+    else if (cur && force !== true && exit) exit();
   }
 
   newRun() { this.run.cancel(); this.loop = null; this.run = new Runner(); return this.run; }
