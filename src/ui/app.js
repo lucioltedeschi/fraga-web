@@ -564,9 +564,18 @@ export class App {
       async () => { const p = P('vidrio'); p.anim.set(0, 0.72, 0); p.apply(); await run.wait(0.5); await run.tween({ duration: 2.6, ease: ease.inOut, onUpdate: k => { p.anim.set(0, 0.72 * (1 - k), 0); p.apply(); } }); },
       async () => {
         const p = P('varillas');
-        p.wrappers.forEach(w => w.userData.anim.set(0, 0.6, 0)); p.apply();
+        const set = k => {
+          p.wrappers.forEach((w, j) => {
+            const kk = Math.min(1, Math.max(0, (k * 4.2 - j * 0.24) / 1.8));
+            const drop = Math.min(1, kk / 0.7), screw = Math.max(0, (kk - 0.7) / 0.3);
+            w.userData.anim.set(0, 0.6 * (1 - ease.inOut(drop)) * 0.97 + 0.018 * (1 - screw), 0);
+            w.userData.rot.setFromAxisAngle(Y, -screw * Math.PI * 2 * 3);
+          });
+          p.apply();
+        };
+        set(0);
         await run.wait(0.4);
-        await run.tween({ duration: 3.2, ease: ease.linear, onUpdate: k => { p.wrappers.forEach((w, j) => { const kk = Math.min(1, Math.max(0, (k * 3.2 - j * 0.18) / 1.4)); w.userData.anim.set(0, 0.6 * (1 - ease.inOut(kk)), 0); }); p.apply(); } });
+        await run.tween({ duration: 4.6, ease: ease.linear, onUpdate: set });
       },
       async () => { const p = P('soporte'); p.anim.set(0, 0.32, 0); p.apply(); await run.wait(0.4); await run.tween({ duration: 2.2, onUpdate: k => { p.anim.set(0, 0.32 * (1 - k), 0); p.apply(); } }); },
       async () => {

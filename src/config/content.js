@@ -63,7 +63,7 @@ export const ASSEMBLY = [
   },
   {
     title: 'Montaje de las varillas',
-    text: 'Las diez varillas rodean el tubo y se fijan en su extremo inferior.',
+    text: 'Las diez varillas rodean el tubo y se enroscan en su extremo inferior, con rosca macho M6.',
     parts: ['varillas'],
     view: { t: [0.098, 1.15, 0], az: -24, el: 10, d: 2.9 },
     media: 'ensamble-varillas',
@@ -84,14 +84,14 @@ export const ASSEMBLY = [
   },
   {
     title: 'Colocación del sombrero',
-    text: 'El sombrero baja sobre las varillas: cinco encastran en sus alojamientos y cinco quedan listas para el atornillado.',
+    text: 'El sombrero baja sobre las varillas: cinco encastran en sus alojamientos y cinco, con rosca hembra superior, quedan listas para el atornillado.',
     parts: ['techo'],
     view: { t: [0.098, 1.74, 0], az: -30, el: 22, d: 1.1 },
     media: 'techo',
   },
   {
     title: 'Fijación con tornillos superiores',
-    text: 'Cinco tornillos M6 fijan el sombrero a las varillas.',
+    text: 'Cinco tornillos de cabeza fresada M6 fijan el sombrero a las varillas y quedan al ras de su superficie.',
     parts: ['tornillos'],
     view: { t: [0.098, 1.79, 0], az: -20, el: 52, d: 0.7 },
     media: 'techo',
@@ -106,7 +106,7 @@ export const USAGE = [
   { id: 'posicion', title: 'Posicionamiento', text: 'Las ruedas de mayor diámetro aportan estabilidad y cuentan con freno para fijar la estufa en su lugar dentro del restaurante.', media: 'ruedas' },
   { id: 'cenicero', title: 'Extracción del cenicero', text: 'Girar el cenicero para liberar el encastre bayoneta, bajarlo y retirarlo por la abertura posterior.', media: 'cenicero' },
   { id: 'limpieza', title: 'Limpieza', text: 'Con la estufa apagada y completamente fría, retirar el cenicero, vaciar las cenizas y limpiar la rejilla del quemador.', media: 'limpieza' },
-  { id: 'desmontaje', title: 'Desmontaje de componentes', text: 'Para el mantenimiento del tubo vitrocerámico, se retiran los tornillos superiores, el sombrero, el soporte y las varillas en orden inverso al ensamble.', media: 'desmontaje' },
+  { id: 'desmontaje', title: 'Desmontaje de componentes', text: 'Para el mantenimiento del tubo vitrocerámico, se retiran los tornillos superiores, el sombrero, el soporte y las varillas, en orden inverso al ensamble.', media: 'desmontaje' },
 ];
 
 export const USAGE_NOTE = 'Las tareas de limpieza y mantenimiento se realizan con la estufa apagada y completamente fría.';

@@ -30,10 +30,10 @@ Para compilar a mano: `npm run build` genera `dist/`, que sirve en cualquier hos
 
 ## Modelo
 
-- `master/fraga_master.glb` — copia maestra (no se modifica). Copiar acá el GLB original.
+- `master/fraga_master.glb` — copia maestra (no se modifica, no se sube a GitHub por su tamaño). Copiar acá el GLB original, actualmente "Estufa fraga definitivo varillas y techo 2.glb".
 - `public/models/fraga_hq.glb` — versión web completa (sin simplificar geometría).
 - `public/models/fraga_lite.glb` — versión para celulares (simplificación con error máximo ~0,035 % del tamaño de cada pieza).
-- `npm run optimizar` regenera ambas desde la maestra.
+- `npm run optimizar` regenera ambas desde la maestra. `tools/oidmap_v2.json` conserva la identificación de las piezas que no cambiaron entre versiones del GLB; las piezas nuevas reciben ids desde 1000.
 
 ## Agregar videos, imágenes y textos
 

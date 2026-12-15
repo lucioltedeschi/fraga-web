@@ -2,6 +2,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { transformPrimitive, weld, simplify, simplifyPrimitive, dedup, prune, quantize, reorder, getBounds } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import { readFileSync, existsSync } from 'fs';
 
 const [,, input, output] = process.argv;
 await MeshoptEncoder.ready;
@@ -11,7 +12,9 @@ const doc = await io.read(input);
 const root = doc.getRoot();
 const scene = root.listScenes()[0];
 const ORIGIN = [-0.1835, 0, 0.8454];
-const DROP = new Set([33, 34]);
+const MAP_FILE = new URL('./oidmap_v2.json', import.meta.url);
+const OIDMAP = existsSync(MAP_FILE) ? JSON.parse(readFileSync(MAP_FILE, 'utf8')) : null;
+const oidOf = i => (OIDMAP ? (OIDMAP[i] ?? 1000 + i) : i);
 const slug = s => s.split('(')[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
 const nodes = root.listNodes();
@@ -19,8 +22,10 @@ const meshNodes = [];
 nodes.forEach((n, i) => {
   if (n.getCamera()) return;
   if (!n.getMesh()) return;
-  if (DROP.has(i)) return;
-  const parentName = n.getParentNode()?.getName() ?? '';
+  if (n.getName().startsWith('png-transparent')) return;
+  let g = n.getParentNode();
+  while (g && g.getParentNode() && !g.getParentNode().getName().startsWith('Render final')) g = g.getParentNode();
+  const parentName = g?.getName() ?? '';
   meshNodes.push({ n, i, group: parentName, wm: n.getWorldMatrix() });
 });
 
@@ -36,7 +41,8 @@ for (const { n, i, group, wm } of meshNodes) {
     const mat = p.getMaterial();
     if (mat) { mat.setNormalTexture(null); mat.setBaseColorTexture(null); mat.setMetallicRoughnessTexture(null); }
   }
-  const out = doc.createNode(`n${String(i).padStart(3, '0')}_${slug(n.getName())}`).setMesh(mesh).setExtras({ oid: i, group, src: n.getName().split('(')[0] });
+  const oid = oidOf(i);
+  const out = doc.createNode(`n${String(oid).padStart(4, '0')}_${slug(n.getName())}`).setMesh(mesh).setExtras({ oid, group, src: n.getName().split('(')[0] });
   newRoot.addChild(out);
 }
 for (const n of nodes) n.dispose();
