@@ -19,6 +19,13 @@ Abrir la dirección que muestra la terminal. Para la tablet en la misma red, usa
 
 Para compilar a mano: `npm run build` genera `dist/`, que sirve en cualquier hosting estático.
 
+## iPad para la exposición
+
+1. Abrir la URL de Vercel en Safari y esperar a que termine la carga (la primera vez descarga todo para funcionar sin conexión).
+2. Compartir → "Agregar a pantalla de inicio". El ícono abre FRAGA a pantalla completa y en modo kiosco.
+3. Para que nadie salga de la app: Ajustes → Accesibilidad → Acceso guiado → activarlo. Abrir FRAGA y hacer triple clic en el botón superior para bloquear.
+4. Ajustes → Pantalla y brillo → Bloqueo automático → Nunca, y dejar el iPad conectado al cargador.
+
 ## Parámetros de URL
 
 - `?modo=kiosco` — exposición: vuelve a la pantalla inicial por inactividad, pantalla completa al primer toque, pantalla siempre encendida.

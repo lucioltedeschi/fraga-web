@@ -70,6 +70,8 @@ img { display: block; max-width: 100%; }
 .kiosk .intro .attract { display: flex; }
 .kiosk .intro .intro-copy, .kiosk .intro .cta { display: none; }
 .kiosk .intro { pointer-events: auto; cursor: pointer; }
+.kiosk .intro .intro-bottom { position: absolute; top: calc(52px + var(--safe-t)); right: clamp(24px, 4vw, 56px); text-align: right; }
+.kiosk .intro .attract { bottom: calc(52px + var(--safe-b)); }
 @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 
 /* top bar */
@@ -283,6 +285,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* vertical (iPad parado) */
 @media (max-aspect-ratio: 1/1) {
+  .nav button b { display: none; }
+  .nav button { padding: 0 14px; letter-spacing: .1em; }
   .panel, .stepper { left: 16px; right: 16px; width: auto; top: auto; bottom: calc(var(--nav-h) + 26px + var(--safe-b)); max-height: 38vh; transform: none; }
   .panel.hidden, .stepper.hidden { transform: translateY(24px); }
   .views { top: calc(84px + var(--safe-t)); transform: none; }
@@ -308,7 +312,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :root { --nav-h: 64px; }
   .intro { padding: 28px 24px 30px; }
   .nav button span { display: none; }
-  .nav button b { font-size: 12px; color: inherit; }
+  .nav button b { display: inline; font-size: 12px; color: inherit; }
   .panel, .stepper { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--nav-h) + 22px + var(--safe-b)); max-height: 44vh; }
   .views { display: none; }
   .seg { top: calc(68px + var(--safe-t)); max-width: calc(100vw - 24px); }

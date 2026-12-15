@@ -223,7 +223,7 @@ export class App {
     this.chrome(false);
     document.body.classList.remove('clean');
     const narrow = innerWidth < 760;
-    if (this.portrait() || narrow) this.viewer.setShift(0, -0.06); else this.viewer.setShift(this.kiosk ? 0 : -0.17, 0);
+    if (this.kiosk) this.viewer.setShift(0, 0.11); else if (this.portrait() || narrow) this.viewer.setShift(0, -0.06); else this.viewer.setShift(-0.17, 0);
     const v = this.kiosk ? { ...HERO, d: 4.3, t: [0, 0.92, 0] } : HERO;
     this.viewer.flyTo(v, 1.8).then(ok => {
       if (!ok || this.section !== 'intro') return;

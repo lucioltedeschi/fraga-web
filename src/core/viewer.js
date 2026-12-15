@@ -179,8 +179,10 @@ export class Viewer {
   }
 
   fitDistance(view) {
-    const portrait = innerHeight > innerWidth;
-    return view.d * (portrait ? Math.min(1.9, 1.15 * innerHeight / innerWidth) : 1);
+    const a = innerWidth / innerHeight;
+    if (a >= 1.2) return view.d;
+    if (a >= 0.95) return view.d * 1.12;
+    return view.d * (a < 0.6 ? 1.45 : 1.25);
   }
 
   flyTo(view, duration = 1.6, e = ease.inOutQuint) {
