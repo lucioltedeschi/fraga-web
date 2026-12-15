@@ -24,7 +24,7 @@ export function detectTier() {
 
 const TIERS = {
   high: { dpr: 2, shadow: 2048, flameSteps: 30, model: 'fraga_hq.glb' },
-  medium: { dpr: 1.5, shadow: 2048, flameSteps: 26, model: 'fraga_hq.glb' },
+  medium: { dpr: 1.5, shadow: 1024, flameSteps: 24, model: 'fraga_hq.glb' },
   low: { dpr: 1.25, shadow: 1024, flameSteps: 20, model: 'fraga_lite.glb' },
 };
 const BLOOM = new URLSearchParams(location.search).has('bloom');
@@ -155,7 +155,7 @@ export class Viewer {
     this.flight = null;
     this.lightMode = 'studio';
     this.modeMix = 0;
-    this.fps = { frames: 0, acc: 0, value: 60 };
+    this.fps = { frames: 0, t0: 0, value: 60, high: 0, worst: 0 };
     this.dprScale = 1;
     this.shadowDirty = 2;
 
@@ -263,7 +263,7 @@ export class Viewer {
     for (const fn of this.listeners) fn(this.time, dt);
     if (activeTweens() > 0 || this.shadowDirty > 0) { this.renderer.shadowMap.needsUpdate = true; this.shadowDirty = Math.max(0, this.shadowDirty - 1); }
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
-    this.monitor(dt);
+    this.monitor();
   }
 
   updateLights(dt) {
@@ -349,13 +349,23 @@ export class Viewer {
     return this.calibration;
   }
 
-  monitor(dt) {
-    const f = this.fps;
-    f.frames++; f.acc += dt;
-    if (f.acc < 2) return;
-    f.value = f.frames / f.acc; f.frames = 0; f.acc = 0;
+  monitor() {
+    const f = this.fps, now = performance.now();
+    if (!f.t0 || now - f.last > 2500 || document.hidden) { f.t0 = now; f.last = now; f.frames = 0; f.worst = 0; return; }
+    f.worst = Math.max(f.worst, now - f.last);
+    f.last = now; f.frames++;
+    const span = now - f.t0;
+    if (span < 700) return;
+    f.value = (f.frames * 1000) / span;
+    f.t0 = now; f.frames = 0;
     if (!this.calibration || this.paused) return;
-    f.low = f.value < 36 ? (f.low || 0) + 1 : 0;
-    if (f.low >= 2 && this.dprScale > 0.6) { f.low = 0; this.setDpr(this.dprScale * 0.9); }
+    const cap = this.calibration.scale;
+    if (f.value < 32 && this.dprScale > 0.42) {
+      this.setDpr(Math.max(0.42, this.dprScale * Math.min(0.92, Math.max(0.6, Math.sqrt(f.value / 50)))));
+      f.high = 0;
+    } else if (f.value > 54 && this.dprScale < cap) {
+      if (++f.high >= 3) { f.high = 0; this.setDpr(Math.min(cap, this.dprScale * 1.1)); }
+    } else f.high = 0;
   }
+
 }

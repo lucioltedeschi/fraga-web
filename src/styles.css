@@ -70,7 +70,16 @@ img { display: block; max-width: 100%; }
 .kiosk .intro .attract { display: flex; }
 .kiosk .intro .intro-copy, .kiosk .intro .cta { display: none; }
 .kiosk .intro { pointer-events: auto; cursor: pointer; }
-.kiosk .intro .intro-bottom { position: absolute; top: calc(52px + var(--safe-t)); right: clamp(24px, 4vw, 56px); text-align: right; }
+.kiosk .intro { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(20px, 3vw, 40px); align-items: start; }
+.kiosk .intro .intro-top { grid-column: 1; grid-row: 1; }
+.kiosk .intro .intro-bottom { grid-column: 2; grid-row: 1; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: 560px; text-align: right; padding-top: 4px; }
+.kiosk .intro .credit, .kiosk .intro .intro-dev { text-align: right; text-shadow: 0 1px 10px rgba(0, 0, 0, .55); }
+.kiosk .intro .intro-bottom { max-width: min(560px, 38vw); }
+@media (max-aspect-ratio: 1/1) {
+  .kiosk .intro { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; row-gap: 18px; }
+  .kiosk .intro .intro-bottom { grid-column: 1; grid-row: 2; justify-self: start; align-items: flex-start; max-width: 40vw; padding-top: 0; }
+  .kiosk .intro .credit, .kiosk .intro .intro-dev { text-align: left; }
+}
 .kiosk .intro .attract { bottom: calc(52px + var(--safe-b)); }
 @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 

@@ -50,7 +50,11 @@ export const FLAME_U = {
   uFlameT: { value: 0 },
 };
 
+let DETAIL = true;
+export const setDetail = on => { DETAIL = on; };
+
 function enhance(mat, { micro = null, glow = 0 } = {}) {
+  if (!DETAIL) micro = null;
   MICRO ??= microNormalTexture();
   const m = micro ? { scale: 16, strength: 0.22, roughVar: 0, ...micro } : null;
   mat.userData.enh = { micro: m, glow };

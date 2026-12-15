@@ -1,7 +1,7 @@
 import './styles.css';
 import { Viewer, detectTier, webglAvailable } from './core/viewer.js';
 import { loadGLB, buildModel } from './core/model.js';
-import { createMaterials } from './core/materials.js';
+import { createMaterials, setDetail } from './core/materials.js';
 import { createFlame } from './core/flame.js';
 import { createPellets, feedCurve } from './core/pellets.js';
 import { createIndicators } from './core/indicators.js';
@@ -56,6 +56,7 @@ async function boot() {
   const tier = detectTier();
   const viewer = new Viewer(document.getElementById('scene'), tier);
   viewer.renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('Se perdió el contexto gráfico', 'El dispositivo liberó la memoria gráfica. Recargá la página para continuar.', true); loader.classList.remove('done'); });
+  setDetail(tier === 'high');
   const materials = createMaterials();
 
   const [gltf, pellets] = await Promise.all([
@@ -91,7 +92,7 @@ async function boot() {
     progress(0.96, 'Ajustando la calidad a este dispositivo');
     const cal = await viewer.calibrate(k => progress(0.96 + k * 0.04));
     console.info('FRAGA calidad', viewer.tierName, cal);
-  }
+  } else if (!params.has('sincalibrar')) viewer.calibration = { scale: 1 };
   progress(1, 'Listo');
 
   const app = new App({ viewer, stage, actions, labels, model, kiosk, idleSeconds, hands, props });
